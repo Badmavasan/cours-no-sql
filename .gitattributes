@@ -1,0 +1,3 @@
+# Fins de ligne imposées, quel que soit le système de l'étudiant
+*.sh  text eol=lf
+*.bat text eol=crlf

@@ -6,7 +6,7 @@
 |---|---|
 | `TP.md` | L'énoncé (5 questions, 4 h). |
 | `docker-compose.yml` | MongoDB 7 sur le port **27018** + mongo-express sur http://localhost:8082 (admin / tp). |
-| `data/download.sh` | Facultatif : télécharge `restaurants.json` (jeu de données officiel MongoDB, 25 359 restaurants, ~12 Mo, non versionné). Sans lui, le service `seed` télécharge le fichier lui-même. |
+| `data/download.sh` (Linux / macOS), `data\download.bat` (Windows) | Facultatif : télécharge `restaurants.json` (jeu de données officiel MongoDB, 25 359 restaurants, ~12 Mo, non versionné). Sans lui, le service `seed` télécharge le fichier lui-même. |
 | service `seed` (dans `docker-compose.yml`) | Import automatique dans la base `restaurants`, avec les index utiles. Relancé à chaque `docker compose up -d`, ne fait rien si la base est déjà remplie. |
 | `corrige/` | Vide pour l'instant : le corrigé sera ajouté après le rendu. |
 
@@ -19,7 +19,12 @@ docker logs tp-seed           # doit finir par : ✅ restaurants importés : 253
 docker exec -it tp-mongo mongosh restaurants
 ```
 
-Sans accès Internet depuis Docker : lancer `./data/download.sh` (ou copier `restaurants.json` dans `data/`), puis `docker compose up -d`.
+Si l'import échoue faute d'accès Internet depuis Docker, télécharger le fichier à la main puis relancer `docker compose up -d` :
+
+- Linux / macOS : `./data/download.sh`
+- Windows (PowerShell ou invite de commandes) : `data\download.bat`
+
+Ou copier `restaurants.json` dans `data/` depuis une clé USB.
 
 Le port est 27018 pour pouvoir faire tourner en même temps le lab du cours (`cours-1/lab`, port 27017).
 

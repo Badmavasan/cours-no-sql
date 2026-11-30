@@ -19,7 +19,7 @@ cours-no-sql/
     ├── TP.md                       Énoncé (5 questions)
     ├── README.md                   Mise en route, accès avec MongoDB Compass
     ├── docker-compose.yml          MongoDB 7 en Docker (port 27018), import automatique
-    ├── data/download.sh            Téléchargement manuel du jeu de données (facultatif)
+    ├── data/download.sh, .bat      Téléchargement manuel du jeu de données (facultatif ; .bat pour Windows)
     └── corrige/                    (vide pour l'instant)
 ```
 
