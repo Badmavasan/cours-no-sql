@@ -6,18 +6,20 @@
 |---|---|
 | `TP.md` | L'énoncé (5 questions, 4 h). |
 | `docker-compose.yml` | MongoDB 7 sur le port **27018** + mongo-express sur http://localhost:8082 (admin / tp). |
-| `data/download.sh` | Télécharge `restaurants.json` (jeu de données officiel MongoDB, 25 359 restaurants, ~12 Mo, non versionné). |
-| `data/init.sh` | Import automatique dans la base `restaurants` au premier démarrage du conteneur, avec les index utiles. |
+| `data/download.sh` | Facultatif : télécharge `restaurants.json` (jeu de données officiel MongoDB, 25 359 restaurants, ~12 Mo, non versionné). Sans lui, le service `seed` télécharge le fichier lui-même. |
+| service `seed` (dans `docker-compose.yml`) | Import automatique dans la base `restaurants`, avec les index utiles. Relancé à chaque `docker compose up -d`, ne fait rien si la base est déjà remplie. |
 | `corrige/` | Vide pour l'instant : le corrigé sera ajouté après le rendu. |
 
 ## Démarrer
 
 ```bash
 cd tp-1
-./data/download.sh            # une fois
-docker compose up -d          # importe les données automatiquement (regardez : docker logs tp-mongo | grep ✅)
+docker compose up -d          # démarre MongoDB et importe les données automatiquement
+docker logs tp-seed           # doit finir par : ✅ restaurants importés : 25359
 docker exec -it tp-mongo mongosh restaurants
 ```
+
+Sans accès Internet depuis Docker : lancer `./data/download.sh` (ou copier `restaurants.json` dans `data/`), puis `docker compose up -d`.
 
 Le port est 27018 pour pouvoir faire tourner en même temps le lab du cours (`cours-1/lab`, port 27017).
 
@@ -49,6 +51,12 @@ Compass est l'interface graphique officielle : https://www.mongodb.com/products/
 6. L'onglet **Schema** analyse un échantillon et montre, pour chaque champ, les types et la fréquence : utile pour Q1 (champs absents, types mixtes).
 7. L'onglet **Indexes** liste les index et permet d'en créer. Vous devez y voir `address.coord_2dsphere` pour Q5.
 8. En bas, **>_MONGOSH** ouvre un shell intégré, identique à celui du conteneur.
+
+**La base `restaurants` n'apparaît pas ?** Compass ne liste que les bases qui contiennent des données.
+
+- Vérifier l'import : `docker logs tp-seed`. S'il n'y a pas de ligne ✅, relancer `docker compose up -d` (l'import reprend tout seul) et cliquer sur ⟳ dans Compass.
+- Vérifier le port : l'URI du TP est `mongodb://localhost:27018/`. Sur 27017 (valeur par défaut de Compass) vous êtes connecté au lab du cours ou à un MongoDB installé sur votre machine.
+- `docker exec -it tp-mongo mongosh restaurants` ouvre toujours un shell, même sur une base vide : faire `db.restaurants.countDocuments()` pour voir s'il y a des données (attendu : 25359).
 
 Si la connexion échoue : vérifier que le conteneur tourne (`docker ps`), que le port est bien 27018 pour le TP, et qu'aucun autre MongoDB local n'occupe le port.
 

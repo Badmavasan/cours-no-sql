@@ -1,5 +1,6 @@
 # TP 1 — Restaurants de New York (MongoDB)
-# Démarrer :  docker compose up -d          (l'import des données se fait tout seul au premier démarrage)
+# Démarrer :  docker compose up -d          (l'import des données se fait tout seul, voir le service « seed »)
+# Vérifier :  docker logs tp-seed           (doit finir par ✅ restaurants importés : 25359)
 # Shell     :  docker exec -it tp-mongo mongosh restaurants
 # Réimporter:  docker compose down -v && docker compose up -d
 services:
@@ -10,13 +11,47 @@ services:
       - "27018:27017"          # 27018 sur votre machine, pour ne pas gêner le lab du cours (27017)
     volumes:
       - tp-data:/data/db
-      - ./data/restaurants.json:/import/restaurants.json:ro
-      - ./data/init.sh:/docker-entrypoint-initdb.d/init.sh:ro   # exécuté une seule fois, à la création du volume
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 }).ok"]
       interval: 10s
       timeout: 5s
       retries: 5
+
+  # Import des données : relancé à chaque « docker compose up -d », ne fait rien si la base est déjà remplie.
+  # Utilise data/restaurants.json s'il existe (./data/download.sh), sinon télécharge le fichier lui-même.
+  # Le script est écrit ici, et non dans un .sh monté, pour ne pas dépendre des fins de ligne (Windows).
+  seed:
+    image: mongo:7.0
+    container_name: tp-seed
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - ./data:/import:ro
+    restart: "no"
+    command:
+      - bash
+      - -ec
+      - |
+        n=$$(mongosh --quiet --host mongo restaurants --eval 'db.restaurants.estimatedDocumentCount()')
+        if [ "$$n" -gt 0 ]; then echo "✅ base déjà remplie : $$n restaurants"; exit 0; fi
+        f=/import/restaurants.json
+        if [ ! -f "$$f" ]; then
+          echo "⏳ data/restaurants.json absent : téléchargement…"
+          f=/tmp/restaurants.json
+          mongosh --nodb --quiet --eval '(async () => {
+            const r = await fetch("https://raw.githubusercontent.com/mongodb/docs-assets/primer-dataset/primer-dataset.json");
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            require("fs").writeFileSync("/tmp/restaurants.json", Buffer.from(await r.arrayBuffer()));
+          })()' || { echo "❌ téléchargement impossible : lancez ./data/download.sh puis docker compose up -d"; exit 1; }
+        fi
+        echo "⏳ Import de restaurants.json dans la base restaurants…"
+        mongoimport --host mongo --db restaurants --collection restaurants --drop --file "$$f"
+        mongosh --quiet --host mongo restaurants --eval '
+          db.restaurants.createIndex({ cuisine: 1 });
+          db.restaurants.createIndex({ borough: 1 });
+          db.restaurants.createIndex({ "address.coord": "2dsphere" });
+          print("✅ restaurants importés : " + db.restaurants.countDocuments());'
 
   # Interface web facultative : http://localhost:8082  (admin / tp)
   mongo-express:

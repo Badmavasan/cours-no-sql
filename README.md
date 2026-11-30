@@ -19,7 +19,7 @@ cours-no-sql/
     ├── TP.md                       Énoncé (5 questions)
     ├── README.md                   Mise en route, accès avec MongoDB Compass
     ├── docker-compose.yml          MongoDB 7 en Docker (port 27018), import automatique
-    ├── data/download.sh, init.sh   Téléchargement et import du jeu de données
+    ├── data/download.sh            Téléchargement manuel du jeu de données (facultatif)
     └── corrige/                    (vide pour l'instant)
 ```
 
@@ -33,7 +33,7 @@ cd cours-1/lab && docker compose up -d
 docker exec zwipe-mongo mongosh --quiet zwipe --file /seed.js
 
 # TP 1
-cd tp-1 && ./data/download.sh && docker compose up -d
+cd tp-1 && docker compose up -d      # import automatique : docker logs tp-seed
 ```
 
 Les deux piles tournent en même temps (ports 27017 et 27018). Accès graphique : MongoDB Compass (voir `tp-1/README.md`) ou mongo-express sur http://localhost:8081 et http://localhost:8082.

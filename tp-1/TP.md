@@ -8,7 +8,7 @@ Vous êtes data analyst au service d'hygiène de la ville de New York. On vous c
 
 ```bash
 cd tp-1
-docker compose up -d           # importe les données tout seul au premier démarrage (~10 s)
+docker compose up -d           # importe les données tout seul (~10 s, vérifier : docker logs tp-seed)
 docker exec -it tp-mongo mongosh restaurants
 ```
 
