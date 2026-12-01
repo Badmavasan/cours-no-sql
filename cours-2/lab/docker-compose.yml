@@ -1,0 +1,53 @@
+# Lab NoSQL — séance 2 : Neo4j pour l'app "Zwipe" (le même jeu de données qu'en séance 1, en graphe)
+# Les commandes sont identiques sous Windows (PowerShell), macOS (Intel et Apple Silicon) et Linux.
+# Démarrer  :  docker compose up -d       (le service « seed » charge les données tout seul, ~30 s)
+# Vérifier  :  docker logs zwipe-graph-seed
+# Navigateur:  http://localhost:7474      (Neo4j Browser, « No authentication », puis Connect)
+# Shell     :  docker exec -it zwipe-neo4j cypher-shell
+# Recharger :  docker exec zwipe-neo4j cypher-shell -f /lab/seed.cypher
+# Arrêter   :  docker compose down        (ajouter -v pour effacer les données)
+name: zwipe-graph                         # nom de projet explicite : le lab de la séance 1 s'appelle aussi « lab »
+services:
+  neo4j:
+    image: neo4j:5.26-community           # image multi-architecture : amd64 et arm64
+    container_name: zwipe-neo4j
+    ports:
+      - "7474:7474"                       # HTTP : Neo4j Browser
+      - "7687:7687"                       # Bolt : cypher-shell et drivers
+    environment:
+      NEO4J_AUTH: none                    # pas de mot de passe : poste de TP, jamais en production
+      NEO4J_server_memory_heap_initial__size: 512m
+      NEO4J_server_memory_heap_max__size: 512m
+      NEO4J_server_memory_pagecache_size: 256m
+    volumes:
+      - zwipe-graph:/data
+      - ./:/lab:ro                        # seed.cypher et solutions.cypher, lisibles depuis le conteneur
+    healthcheck:
+      test: ["CMD", "cypher-shell", "RETURN 1"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 20s
+
+  # Chargement des données : relancé à chaque « docker compose up -d », ne fait rien si le graphe est déjà rempli.
+  # Le script est écrit ici, et non dans un .sh monté, pour ne pas dépendre des fins de ligne (Windows).
+  seed:
+    image: neo4j:5.26-community
+    container_name: zwipe-graph-seed
+    depends_on:
+      neo4j:
+        condition: service_healthy
+    volumes:
+      - ./:/lab:ro
+    restart: "no"
+    entrypoint: ["bash", "-ec"]
+    command:
+      - |
+        n=$$(cypher-shell -a bolt://neo4j:7687 --format plain "MATCH (n) RETURN count(n)" | tail -n 1)
+        if [ "$$n" -gt 0 ]; then echo "✅ graphe déjà rempli : $$n nœuds"; exit 0; fi
+        echo "⏳ Chargement de seed.cypher…"
+        cypher-shell -a bolt://neo4j:7687 --format plain -f /lab/seed.cypher | tail -n 20
+        echo "✅ Graphe Zwipe prêt : http://localhost:7474"
+
+volumes:
+  zwipe-graph:

@@ -7,10 +7,11 @@ tp-1/rendus/
 tp-1/corrige/*.local.*
 
 # Source interactive du deck (non publiée : seul le PDF est versionné)
-cours-1/index.html
-cours-1/index-en.html
-cours-1/theme.css
-cours-1/check*.html
+cours-*/index.html
+cours-*/index-en.html
+cours-*/theme.css
+cours-*/check*.html
+cours-*/export-pdf.mjs
 **/shots/
 
 # Volumes et secrets Docker locaux
@@ -26,6 +27,7 @@ Thumbs.db
 *.swp
 
 # Notes enseignant et corrigés : gardés hors du dépôt
-cours-1/animateur.md
+cours-*/animateur.md
+cours-*/animateur-*.md
 tp-1/corrige/*
 !tp-1/corrige/.gitkeep
