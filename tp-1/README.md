@@ -8,7 +8,7 @@
 | `docker-compose.yml` | MongoDB 7 sur le port **27018** + mongo-express sur http://localhost:8082 (admin / tp). |
 | `data/download.sh` (Linux / macOS), `data\download.bat` (Windows) | Facultatif : télécharge `restaurants.json` (jeu de données officiel MongoDB, 25 359 restaurants, ~12 Mo, non versionné). Sans lui, le service `seed` télécharge le fichier lui-même. |
 | service `seed` (dans `docker-compose.yml`) | Import automatique dans la base `restaurants`, avec les index utiles. Relancé à chaque `docker compose up -d`, ne fait rien si la base est déjà remplie. |
-| `corrige/` | Vide pour l'instant : le corrigé sera ajouté après le rendu. |
+| `corrige/CORRIGE.md` | Le corrigé : résultats attendus, barème de lecture et requêtes MongoDB des 5 questions. |
 
 ## Démarrer
 
