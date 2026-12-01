@@ -32,3 +32,4 @@ cours-*/animateur-*.md
 tp-1/corrige/*
 !tp-1/corrige/.gitkeep
 !tp-1/corrige/CORRIGE.md
+tp-2/solutions/

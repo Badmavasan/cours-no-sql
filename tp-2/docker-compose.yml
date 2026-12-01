@@ -1,0 +1,56 @@
+# TP 2 — Lunaline, a European rail network (Neo4j)
+# The commands are identical on Windows (PowerShell or Command Prompt), macOS (Intel and Apple Silicon) and Linux.
+# Start   :  docker compose up -d        (the "seed" service loads the data by itself, about 1 minute the first time)
+# Check   :  docker logs tp2-seed        (must end with: ✅ Lunaline graph ready)
+# Browser :  http://localhost:7475       (Neo4j Browser, "No authentication", then Connect)
+# Shell   :  docker exec -it tp2-neo4j cypher-shell
+# Run file:  docker exec tp2-neo4j cypher-shell -f /tp/name1-name2/q1.cypher
+# Reset   :  docker compose down -v      then   docker compose up -d
+name: tp2-lunaline
+services:
+  neo4j:
+    image: neo4j:5.26-community          # multi-architecture image: amd64 and arm64
+    container_name: tp2-neo4j
+    ports:
+      - "7475:7474"                      # HTTP: Neo4j Browser (7475 on your machine: 7474 is the lab of session 2)
+      - "7688:7687"                      # Bolt: cypher-shell and drivers (7688 on your machine)
+    environment:
+      NEO4J_AUTH: none                   # no password: lab machine only, never in production
+      NEO4J_server_bolt_advertised__address: localhost:7688   # so that Neo4j Browser proposes the right port
+      NEO4J_server_memory_heap_initial__size: 512m
+      NEO4J_server_memory_heap_max__size: 512m
+      NEO4J_server_memory_pagecache_size: 256m
+    volumes:
+      - tp2-data:/data
+      - ./:/tp:ro                        # this folder, readable from the container: seed.cypher and your .cypher files
+    healthcheck:
+      test: ["CMD", "cypher-shell", "RETURN 1"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 20s
+
+  # Data loading: runs at every "docker compose up -d", does nothing if the graph already holds data.
+  # The script is written here, not in a mounted .sh file, so that Windows line endings cannot break it.
+  seed:
+    image: neo4j:5.26-community
+    container_name: tp2-seed
+    depends_on:
+      neo4j:
+        condition: service_healthy
+    volumes:
+      - ./:/tp:ro
+    restart: "no"
+    entrypoint: ["bash", "-ec"]
+    command:
+      - |
+        n=$$(cypher-shell -a bolt://neo4j:7687 --format plain "MATCH (n) RETURN count(n)" | tail -n 1)
+        if [ "$$n" -gt 0 ]; then echo "✅ graph already loaded: $$n nodes"; exit 0; fi
+        if [ ! -f /tp/seed.cypher ]; then echo "❌ /tp/seed.cypher not found: run docker compose from the tp-2 folder (see README.md, 'If it does not work')"; exit 1; fi
+        echo "⏳ Loading seed.cypher…"
+        cypher-shell -a bolt://neo4j:7687 --format plain -f /tp/seed.cypher > /dev/null
+        n=$$(cypher-shell -a bolt://neo4j:7687 --format plain "MATCH (n) RETURN count(n)" | tail -n 1)
+        echo "✅ Lunaline graph ready: $$n nodes. Neo4j Browser: http://localhost:7475"
+
+volumes:
+  tp2-data:
