@@ -1,5 +1,5 @@
 // ============================================================
-//  seed-neo4j.cypher — "Boréal Fret" dataset for the evaluation (Neo4j side).
+//  seed-neo4j.cypher — "Boréal Fret" dataset for the evaluation.
 //  Boréal Fret is a fictional carrier: the cities are real, everything else is invented
 //  (distances and durations are rough approximations).
 //  Loaded automatically by the first "docker compose up -d". Generated file: do not edit by hand.

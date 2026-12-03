@@ -35,11 +35,11 @@ cours-no-sql/
 │   ├── README.md                   Setup on Windows, macOS and Linux, Neo4j Browser, troubleshooting
 │   ├── docker-compose.yml          Neo4j 5 en Docker (ports 7475 et 7688), chargement automatique
 │   └── seed.cypher                 Jeu de données fictif (2 641 nœuds, 5 888 relations)
-└── evaluation/                   Évaluation · Boréal Fret, five problems on a freight network (MongoDB + Neo4j, in English)
+└── evaluation/                   Évaluation individuelle · Boréal Fret, five problems on a freight network (Neo4j, in English)
     ├── EVALUATION.md               The subject, what to hand in, deadline and upload link
     ├── README.md                   Setup on Windows, macOS and Linux, troubleshooting
-    ├── docker-compose.yml          Neo4j 5 (ports 7476 et 7689) et MongoDB 7 (port 27019), chargement automatique
-    └── seed-neo4j.cypher, seed-mongo.js   Le même jeu de données fictif dans les deux bases
+    ├── docker-compose.yml          Neo4j 5 en Docker (ports 7476 et 7689), chargement automatique
+    └── seed-neo4j.cypher           Jeu de données fictif (2 250 nœuds, 17 250 relations)
 ```
 
 ## Démarrer
@@ -61,7 +61,7 @@ cd cours-2/lab && docker compose up -d   # chargement automatique : docker logs 
 cd tp-2 && docker compose up -d      # chargement automatique : docker logs tp2-seed
 
 # Évaluation
-cd evaluation && docker compose up -d   # chargement automatique : docker logs eval-seed-neo4j ; docker logs eval-seed-mongo
+cd evaluation && docker compose up -d   # chargement automatique : docker logs eval-seed
 ```
 
 Les commandes sont les mêmes sous Windows (PowerShell), macOS et Linux.

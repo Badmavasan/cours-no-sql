@@ -1,16 +1,14 @@
 # Evaluation — Boréal Fret: five problems on a freight network
 
-**NoSQL databases · MongoDB and Neo4j · graded lab · about 4 hours of work · in pairs · to hand in by Sunday 6 December 2026, 23:00**
+**NoSQL databases · Neo4j and Cypher · graded lab · about 4 hours of work · individual · to hand in by Sunday 6 December 2026, 23:00**
 
-Boréal Fret is a road freight carrier. It moves food products between 3 ports, 6 warehouses, 5 cross-docks and 23 delivery depots in France, for 180 shops. You are its data team. This morning, five people came to you with five problems. None of them tells you which query to write: you have to work out **what to compute**, compute it, and come back with an answer that a manager can act on.
+Boréal Fret is a road freight carrier. It moves food products between 3 ports, 6 warehouses, 5 cross-docks and 23 delivery depots in France, for 180 shops. You are its data analyst. This morning, five people came to you with five problems. None of them tells you which query to write: you have to work out **what to compute**, compute it, and come back with an answer that a manager can act on.
 
 Boréal Fret is fictional. The cities are real; distances, durations, tolls, customers and shipments are invented.
 
-**It is Tuesday 1 December 2026, 08:00.** The data stops at that minute. Use this date as "now", not the clock of your computer.
-
 ## What you hand in
 
-**One zip file named after you, `name1-name2.zip`**, containing exactly two files:
+**One zip file named after you, `lastname-firstname.zip`**, containing exactly two files:
 
 1. **`REPORT.pdf`: 5 pages at most**, everything included. For each problem:
    - how you understood it, and what you decided to compute;
@@ -19,13 +17,13 @@ Boréal Fret is fictional. The cities are real; distances, durations, tolls, cus
    - your assumptions and the limits of your answer.
 
    No query in the report. A page beyond the fifth is not read.
-2. **`queries.txt`** (or `queries.md`): every query you ran to get the figures of the report, in order, grouped by problem (`Q1` … `Q5`), each one with a one-line comment and the tool it is for (MongoDB or Neo4j). We will run some of them.
+2. **`queries.txt`** (or `queries.cypher`): every Cypher query you ran to get the figures of the report, in order, grouped by problem (`Q1` … `Q5`), each one with a one-line comment. We will run some of them.
 
 **Where and when**: upload the zip to this folder before **Sunday 6 December 2026, 23:00**:
 
 https://drive.google.com/drive/folders/1mkN393o20wAOf1SUUmJ7EE6RWChNTee5?usp=sharing
 
-One zip per pair. The name of the zip is your two names (`name1-name2.zip`): it is how we know whose work it is, so write your names inside `REPORT.pdf` too. Do not put the dataset or anything else in the zip. A zip uploaded after the deadline is not marked.
+One zip per student. The name of the zip is your name (`lastname-firstname.zip`): it is how we know whose work it is, so write your name inside `REPORT.pdf` too. Do not put the dataset or anything else in the zip. A zip uploaded after the deadline is not marked.
 
 ## How it is marked
 
@@ -40,19 +38,16 @@ Each problem is worth 4 points:
 
 A wrong figure with sound reasoning earns more than a right figure with no explanation. A problem you did not finish still earns points for what you did find: say where you stopped.
 
-## The data, in two databases
+## The data
 
-**The same data is loaded in MongoDB and in Neo4j.** For each problem, choose the tool (or both) and say why in one sentence. That choice is part of the answer. Setup is in `README.md`.
+Everything is in **Neo4j**, and everything is done in **Cypher**. Setup is in `README.md`.
 
 ```
 docker compose up -d
-docker logs eval-seed-neo4j        must end with: ✅ Neo4j ready: 2250 nodes
-docker logs eval-seed-mongo        must end with: ✅ MongoDB ready: 1730 shipments, 276 batches, 37 hubs
+docker logs eval-seed
 ```
 
-Neo4j Browser: http://localhost:7476 ("No authentication"). MongoDB Compass: `mongodb://localhost:27019`, database `boreal`.
-
-### In Neo4j
+The log must end with `✅ Neo4j ready: 2250 nodes`. Then open Neo4j Browser at http://localhost:7476 and choose "No authentication".
 
 ```
 (:Hub {code, name, type})-[:ROUTE {km, hours, tollEur, maxTonnes}]->(:Hub)
@@ -68,40 +63,21 @@ Neo4j Browser: http://localhost:7476 ("No authentication"). MongoDB Compass: `mo
 (:Batch)-[:USED_IN {kg}]->(:Batch)
 ```
 
-### In MongoDB (database `boreal`)
-
-```js
-hubs       { _id: "LYO", name: "Lyon", type: "warehouse" }
-routes     { from: "LYO", to: "AVI", km: 230, hours: 3.6, tollEur: 72, maxTonnes: 44 }
-customers  { _id: "C017", name: "…", depot: "GRE" }
-suppliers  { _id: "S07", name: "…", country: "BF" }
-products   { _id: "tahini", name: "Tahini", kind: "semi", unitKg: 10 }
-batches    { _id: "B-106", product: "sesame", kind: "raw", producedOn: ISODate, supplier: "S07", madeFrom: [] }
-           { _id: "B-222", product: "tahini", kind: "semi", producedOn: ISODate,
-             madeFrom: [ { batch: "B-106", kg: 550 }, { batch: "B-138", kg: 550 } ] }
-shipments  { _id: "SH-20001", customer: "C055", origin: "FOS", destination: "GRE", status: "delivered", weightKg: 4960,
-             createdAt: ISODate, promisedAt: ISODate, deliveredAt: ISODate,
-             plannedRoute: [ "FOS", "AVI", "LYO", "GRE" ],
-             events:   [ { hub: "FOS", departedAt: ISODate }, { hub: "AVI", arrivedAt: ISODate, departedAt: ISODate },
-                         { hub: "LYO", arrivedAt: ISODate, departedAt: ISODate }, { hub: "GRE", arrivedAt: ISODate } ],
-             contents: [ { batch: "B-169", units: 60 }, { batch: "B-156", units: 200 }, { batch: "B-298", units: 20 } ] }
-```
-
 ### What the fields mean
 
 - **Hub**: `type` is `port`, `warehouse`, `crossdock` or `depot`. Shipments start from a port or a warehouse and end in a depot.
 - **Route**: a road between two hubs, stored once in each direction. `hours` is the nominal driving time, `tollEur` the toll for a truck, `maxTonnes` the heaviest vehicle allowed. **A standard Boréal truck weighs 26 tonnes.**
-- **Shipment**: `status` is `created` (not left yet), `in_transit` or `delivered`. `plannedRoute` is the list of hubs it was planned to go through, origin first. `promisedAt` is the delivery date promised to the customer.
-- **Scan / event**: one per hub the shipment has reached so far, in order (`seq` starts at 0 in Neo4j; the array order in MongoDB). The origin has only a departure, the destination only an arrival. A shipment that is on the road has left its last scanned hub (`departedAt` is set).
-- **Batch**: `kind` is `raw` (bought from a supplier), `semi`, `finished` or `assortment`. `USED_IN` / `madeFrom` says which batches went into which: seeds become tahini, tahini becomes hummus, hummus goes into a gift box.
-- Dates are local times with no time zone. In Cypher: `duration.inSeconds(a, b).seconds / 3600.0` gives hours, `date.truncate('week', d)` the Monday of the week. In MongoDB: `$dateDiff`, `$dateTrunc`.
+- **Shipment**: `status` is `created` (not left yet), `in_transit` or `delivered`. `plannedRoute` is the list of the codes of the hubs it was planned to go through, origin first. `promisedAt` is the delivery date promised to the customer.
+- **Scan**: one `SCAN` relationship per hub the shipment has reached so far, in order (`seq` starts at 0). The origin has only a departure, the destination only an arrival. A shipment that is on the road has left its last scanned hub (`departedAt` is set).
+- **Batch**: `kind` is `raw` (bought from a supplier), `semi`, `finished` or `assortment`. `USED_IN` says which batches went into which: seeds become tahini, tahini becomes hummus, hummus goes into a gift box.
+- Dates are local times with no time zone. `duration.inSeconds(a, b).seconds / 3600.0` gives the hours between two of them, `date.truncate('week', d)` the Monday of the week, `localdatetime('2026-11-02T00:00')` a date to compare with.
 
 Two rules for every query:
 
 - **Never write a variable-length path with no upper bound** over `ROUTE` (`-[:ROUTE*]->`) outside `shortestPath`. It does not finish. If Neo4j freezes: `docker restart eval-neo4j` (the data is kept). Whenever you choose a bound, justify it.
-- No plugin is installed (no APOC, no Graph Data Science). Plain Cypher and the MongoDB aggregation framework are enough.
+- No plugin is installed (no APOC, no Graph Data Science). Plain Cypher is enough.
 
-You may write helper data into the databases (a property, a relationship, a collection). Say so in the report. To start again from fresh data: `docker compose down -v`, then `docker compose up -d`.
+You may write helper data into the graph (a property, a label, a relationship). Say so in the report. To start again from fresh data: `docker compose down -v`, then `docker compose up -d`.
 
 ---
 
@@ -113,7 +89,7 @@ You may write helper data into the databases (a property, a relationship, a coll
 
 > "A customer wants an industrial oven moved from the port of Le Havre to our depot in Nice. With its trailer the convoy weighs 40 tonnes, so it cannot take every road. I pay 0.50 € per kilometre plus the tolls. One driver, who by law drives 9 hours a day at most and can only spend the night in one of our hubs. Give me the route: the fastest, the cheapest, how many days each one takes, and the one you would choose. I also want to know what the weight costs us compared with a normal vehicle."
 
-## Q3 · "Lyon is closed" (operations, 08:00 this morning)
+## Q3 · "Lyon is closed" (operations, this morning)
 
 > "The Rhône has flooded the Lyon site. Nothing goes in, nothing comes out, nothing drives through Lyon for the next 48 hours. I need to know which shipments are concerned and, for each of them, whether we divert it or let it wait. A truck that is already on the road carries on to the next hub of its plan and takes its decision there; if that next hub is Lyon, it turns back to the hub it just left. And tell me if a destination becomes impossible to serve."
 
@@ -131,6 +107,6 @@ Shipments travel in standard trucks.
 
 ## Practical points
 
-- Work in a folder `name1-name2/` **inside `evaluation/`**: Neo4j and MongoDB can then read your files (`/eval/name1-name2/…` inside the containers). See `README.md`. At the end, zip `REPORT.pdf` and `queries.txt` from that folder.
+- Work in a folder `lastname-firstname/` **inside `evaluation/`**: Neo4j can then read your files (`/eval/lastname-firstname/…` inside the container). See `README.md`. At the end, zip `REPORT.pdf` and `queries.txt` from that folder.
 - Count about four hours for the five problems. A good strategy: 30 to 40 minutes per problem, the report written as you go, and the last 30 minutes to tidy `queries.txt`. Do not wait for Sunday evening to check that the upload works.
-- Course notes, your own lab work and the official documentation are allowed. Each pair works alone.
+- Course notes, your own lab work and the official documentation are allowed. The work is individual: you work alone and hand in your own report and queries.
