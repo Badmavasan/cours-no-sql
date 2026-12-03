@@ -1,0 +1,89 @@
+# Evaluation — Boréal Fret, a freight network (MongoDB and Neo4j, the same data in both)
+# The commands are identical on Windows (PowerShell or Command Prompt), macOS (Intel and Apple Silicon) and Linux.
+# Start   :  docker compose up -d            (the two "seed" services load the data, about 1 minute the first time)
+# Check   :  docker logs eval-seed-neo4j     (must end with: ✅ Neo4j ready)
+#            docker logs eval-seed-mongo     (must end with: ✅ MongoDB ready)
+# Neo4j   :  http://localhost:7476           (Neo4j Browser, "No authentication")     shell: docker exec -it eval-neo4j cypher-shell
+# MongoDB :  mongodb://localhost:27019       (MongoDB Compass)                        shell: docker exec -it eval-mongo mongosh boreal
+# Reset   :  docker compose down -v          then   docker compose up -d
+name: eval-boreal
+services:
+  neo4j:
+    image: neo4j:5.26-community              # multi-architecture image: amd64 and arm64
+    container_name: eval-neo4j
+    ports:
+      - "7476:7474"                          # HTTP: Neo4j Browser
+      - "7689:7687"                          # Bolt: cypher-shell and drivers
+    environment:
+      NEO4J_AUTH: none                       # no password: lab machine only, never in production
+      NEO4J_server_bolt_advertised__address: localhost:7689   # so that Neo4j Browser proposes the right port
+      NEO4J_server_memory_heap_initial__size: 512m
+      NEO4J_server_memory_heap_max__size: 512m
+      NEO4J_server_memory_pagecache_size: 256m
+    volumes:
+      - eval-neo4j:/data
+      - ./:/eval:ro                          # this folder, readable from the container
+    healthcheck:
+      test: ["CMD", "cypher-shell", "RETURN 1"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 20s
+
+  mongo:
+    image: mongo:7.0
+    container_name: eval-mongo
+    ports:
+      - "27019:27017"                        # 27019 on your machine: 27017 and 27018 are the other labs
+    volumes:
+      - eval-mongo:/data/db
+      - ./:/eval:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 }).ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Data loading: runs at every "docker compose up -d", does nothing if the data is already there.
+  # The scripts are written here, not in mounted .sh files, so that Windows line endings cannot break them.
+  seed-neo4j:
+    image: neo4j:5.26-community
+    container_name: eval-seed-neo4j
+    depends_on:
+      neo4j:
+        condition: service_healthy
+    volumes:
+      - ./:/eval:ro
+    restart: "no"
+    entrypoint: ["bash", "-ec"]
+    command:
+      - |
+        n=$$(cypher-shell -a bolt://neo4j:7687 --format plain "MATCH (n) RETURN count(n)" | tail -n 1)
+        if [ "$$n" -gt 0 ]; then echo "✅ Neo4j already loaded: $$n nodes"; exit 0; fi
+        if [ ! -f /eval/seed-neo4j.cypher ]; then echo "❌ /eval/seed-neo4j.cypher not found: see README.md, 'If it does not work'"; exit 1; fi
+        echo "⏳ Loading seed-neo4j.cypher…"
+        cypher-shell -a bolt://neo4j:7687 --format plain -f /eval/seed-neo4j.cypher > /dev/null
+        n=$$(cypher-shell -a bolt://neo4j:7687 --format plain "MATCH (n) RETURN count(n)" | tail -n 1)
+        echo "✅ Neo4j ready: $$n nodes. Neo4j Browser: http://localhost:7476"
+
+  seed-mongo:
+    image: mongo:7.0
+    container_name: eval-seed-mongo
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - ./:/eval:ro
+    restart: "no"
+    entrypoint: ["bash", "-ec"]
+    command:
+      - |
+        n=$$(mongosh --quiet --host mongo boreal --eval 'db.shipments.estimatedDocumentCount()')
+        if [ "$$n" -gt 0 ]; then echo "✅ MongoDB already loaded: $$n shipments"; exit 0; fi
+        if [ ! -f /eval/seed-mongo.js ]; then echo "❌ /eval/seed-mongo.js not found: see README.md, 'If it does not work'"; exit 1; fi
+        echo "⏳ Loading seed-mongo.js…"
+        mongosh --quiet --host mongo --file /eval/seed-mongo.js
+
+volumes:
+  eval-neo4j:
+  eval-mongo:
