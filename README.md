@@ -1,6 +1,6 @@
 # Cours NoSQL
 
-Cours de bases de données NoSQL en français : deux séances de cours (MongoDB, de l'architecture au document ; Neo4j et les graphes) et deux TP notés (MongoDB sur un jeu de données réel ; Neo4j, in English).
+Cours de bases de données NoSQL en français : deux séances de cours (MongoDB, de l'architecture au document ; Neo4j et les graphes) et deux TP notés in English (MongoDB sur un jeu de données réel ; Neo4j).
 
 ## Structure
 
@@ -24,12 +24,12 @@ cours-no-sql/
 │       ├── seed.cypher             Mêmes utilisateurs, abonnements et vidéos qu'en séance 1
 │       ├── exercices.md, exercises-en.md   Feuille étudiants (français, English)
 │       └── solutions.md, solutions-en.md, solutions.cypher
-├── tp-1/                         TP noté · restaurants de New York
-│   ├── TP.md                       Énoncé (5 questions)
-│   ├── README.md                   Mise en route, accès avec MongoDB Compass
+├── tp-1/                         TP noté · New York restaurants (MongoDB, in English)
+│   ├── TP.md                       The assignment (5 questions)
+│   ├── README.md                   Setup on Windows, macOS and Linux, MongoDB Compass, troubleshooting
 │   ├── docker-compose.yml          MongoDB 7 en Docker (port 27018), import automatique
 │   ├── data/download.sh, .bat      Téléchargement manuel du jeu de données (facultatif ; .bat pour Windows)
-│   └── corrige/CORRIGE.md          Corrigé : résultats attendus et requêtes des 5 questions
+│   └── corrige/CORRIGE.md          Reference solution: expected results and queries of the 5 questions
 ├── tp-2/                         TP noté · Lunaline, a rail network in a graph (Neo4j, in English)
 │   ├── TP.md                       The assignment (5 questions)
 │   ├── README.md                   Setup on Windows, macOS and Linux, Neo4j Browser, troubleshooting
@@ -64,6 +64,6 @@ cd tp-2 && docker compose up -d      # chargement automatique : docker logs tp2-
 cd evaluation && docker compose up -d   # chargement automatique : docker logs eval-seed
 ```
 
-Les commandes sont les mêmes sous Windows (PowerShell), macOS et Linux.
+Les commandes sont les mêmes sous Windows (PowerShell ou invite de commandes), macOS et Linux. Sous Windows PowerShell 5, `&&` n'existe pas : taper `cd …` puis `docker compose up -d` sur deux lignes.
 
 Les quatre piles tournent en même temps (ports 27017, 27018, 7474 / 7687 pour le lab Neo4j, 7475 / 7688 pour le TP 2). Accès graphique : MongoDB Compass (voir `tp-1/README.md`) ou mongo-express sur http://localhost:8081 et http://localhost:8082 ; Neo4j Browser sur http://localhost:7474 (lab) et http://localhost:7475 (TP 2), « No authentication ».

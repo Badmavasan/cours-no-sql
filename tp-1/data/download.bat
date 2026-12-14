@@ -1,18 +1,18 @@
 @echo off
-rem Telecharge le jeu de donnees du TP (Windows, ~12 Mo).
-rem Usage, depuis le dossier tp-1 :   data\download.bat
-rem Facultatif : sans ce fichier, "docker compose up -d" telecharge les donnees lui-meme.
+rem Downloads the dataset of the lab (Windows, about 12 MB; not stored in git).
+rem Usage, from the tp-1 folder, in PowerShell or in the Command Prompt:   .\data\download.bat
+rem Optional: without this file, "docker compose up -d" downloads the data by itself.
 setlocal
 cd /d "%~dp0"
 
-rem Si Docker a cree un dossier vide a la place du fichier, on l'enleve.
+rem If Docker created an empty folder in place of the file, remove it.
 if exist "restaurants.json\" rmdir "restaurants.json"
 
 curl.exe -L --fail -o restaurants.json https://raw.githubusercontent.com/mongodb/docs-assets/primer-dataset/primer-dataset.json
 if errorlevel 1 (
-  echo ECHEC du telechargement. Verifiez votre connexion Internet.
+  echo FAILED: the download did not work. Check your Internet connection.
   exit /b 1
 )
 
-for /f %%n in ('find /c /v "" ^< restaurants.json') do echo OK : %%n restaurants telecharges
-echo Lancez maintenant :  docker compose up -d
+for /f %%n in ('find /c /v "" ^< restaurants.json') do echo OK: %%n restaurants downloaded
+echo Now run:  docker compose up -d

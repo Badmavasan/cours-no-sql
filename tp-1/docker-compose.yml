@@ -1,25 +1,32 @@
-# TP 1 — Restaurants de New York (MongoDB)
-# Démarrer :  docker compose up -d          (l'import des données se fait tout seul, voir le service « seed »)
-# Vérifier :  docker logs tp-seed           (doit finir par ✅ restaurants importés : 25359)
-# Shell     :  docker exec -it tp-mongo mongosh restaurants
-# Réimporter:  docker compose down -v && docker compose up -d
+# Lab 1 — New York restaurants (MongoDB)
+# The commands are identical on Windows (PowerShell or Command Prompt), macOS (Intel and Apple Silicon) and Linux.
+# Start    :  docker compose up -d        (the "seed" service imports the data by itself, about 1 minute the first time)
+# Check    :  docker logs tp-seed         (must end with: ✅ restaurants imported: 25359)
+# Shell    :  docker exec -it tp-mongo mongosh restaurants
+# Run file :  docker exec tp-mongo mongosh restaurants --quiet --file /tp/lastname1-lastname2/q1.js
+# Compass  :  mongodb://localhost:27018/
+# Web UI   :  http://localhost:8082       (mongo-express, user admin, password tp)
+# Reset    :  docker compose down -v      then   docker compose up -d
+name: tp-1
 services:
   mongo:
-    image: mongo:7.0
+    image: mongo:7.0                       # multi-architecture image: amd64 and arm64 (Apple Silicon)
     container_name: tp-mongo
     ports:
-      - "27018:27017"          # 27018 sur votre machine, pour ne pas gêner le lab du cours (27017)
+      - "27018:27017"                      # 27018 on your computer, so that it runs next to the lab of session 1 (27017)
     volumes:
       - tp-data:/data/db
+      - ./:/tp:ro                          # this folder, readable from the container (to run your q1.js … q5.js)
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 }).ok"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 30s                    # the first start can be slow on Windows and macOS
 
-  # Import des données : relancé à chaque « docker compose up -d », ne fait rien si la base est déjà remplie.
-  # Utilise data/restaurants.json s'il existe (./data/download.sh), sinon télécharge le fichier lui-même.
-  # Le script est écrit ici, et non dans un .sh monté, pour ne pas dépendre des fins de ligne (Windows).
+  # Data import: runs at every "docker compose up -d", does nothing if the database already holds data.
+  # Uses data/restaurants.json if it exists (download script), otherwise downloads the file itself.
+  # The script is written here, not in a mounted .sh file, so that Windows line endings cannot break it.
   seed:
     image: mongo:7.0
     container_name: tp-seed
@@ -34,26 +41,27 @@ services:
       - -ec
       - |
         n=$$(mongosh --quiet --host mongo restaurants --eval 'db.restaurants.estimatedDocumentCount()')
-        if [ "$$n" -gt 0 ]; then echo "✅ base déjà remplie : $$n restaurants"; exit 0; fi
+        if [ "$$n" -gt 0 ]; then echo "✅ Database already loaded: $$n restaurants"; exit 0; fi
         f=/import/restaurants.json
         if [ ! -f "$$f" ]; then
-          echo "⏳ data/restaurants.json absent : téléchargement…"
+          echo "⏳ data/restaurants.json not found: downloading it (12 MB)…"
           f=/tmp/restaurants.json
           mongosh --nodb --quiet --eval '(async () => {
-            const r = await fetch("https://raw.githubusercontent.com/mongodb/docs-assets/primer-dataset/primer-dataset.json");
+            const r = await fetch("https://raw.githubusercontent.com/mongodb/docs-assets/primer-dataset/primer-dataset.json",
+                                  { signal: AbortSignal.timeout(180000) });
             if (!r.ok) throw new Error("HTTP " + r.status);
             require("fs").writeFileSync("/tmp/restaurants.json", Buffer.from(await r.arrayBuffer()));
-          })()' || { echo "❌ téléchargement impossible : lancez ./data/download.sh puis docker compose up -d"; exit 1; }
+          })()' || { echo "❌ Download failed: run the download script (see README.md, 'If it does not work'), then docker compose up -d"; exit 1; }
         fi
-        echo "⏳ Import de restaurants.json dans la base restaurants…"
-        mongoimport --host mongo --db restaurants --collection restaurants --drop --file "$$f"
+        echo "⏳ Importing restaurants.json into the restaurants database…"
+        mongoimport --quiet --host mongo --db restaurants --collection restaurants --drop --file "$$f"
         mongosh --quiet --host mongo restaurants --eval '
           db.restaurants.createIndex({ cuisine: 1 });
           db.restaurants.createIndex({ borough: 1 });
           db.restaurants.createIndex({ "address.coord": "2dsphere" });
-          print("✅ restaurants importés : " + db.restaurants.countDocuments());'
+          print("✅ restaurants imported: " + db.restaurants.countDocuments() + ". Compass: mongodb://localhost:27018/");'
 
-  # Interface web facultative : http://localhost:8082  (admin / tp)
+  # Optional web interface: http://localhost:8082  (user admin, password tp)
   mongo-express:
     image: mongo-express:1.0
     container_name: tp-express
