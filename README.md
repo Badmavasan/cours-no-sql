@@ -41,7 +41,7 @@ cours-no-sql/
 │   ├── docker-compose.yml          Neo4j 5 en Docker (ports 7476 et 7689), chargement automatique
 │   └── seed-neo4j.cypher           Jeu de données fictif (2 250 nœuds, 17 250 relations)
 └── evaluation-mongodb/           Évaluation individuelle · Sentiers, an online outdoor shop (MongoDB, in English)
-    ├── EVALUATION.md               The subject: 5 exercises × 3 questions, what to hand in, marking
+    ├── EVALUATION.md               The subject: 5 exercises × 3 questions, what to hand in, deadline and upload link
     ├── README.md                   Setup on Windows, macOS and Linux, MongoDB Compass, troubleshooting
     ├── docker-compose.yml          MongoDB 7 en Docker (port 27019), chargement automatique, mongo-express (8083)
     └── data/*.json                 Jeu de données fictif (240 produits, 1 200 clients, 4 373 commandes, 2 047 avis, 19 magasins)

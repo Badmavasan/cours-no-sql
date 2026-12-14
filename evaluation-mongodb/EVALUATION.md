@@ -1,6 +1,6 @@
 # Evaluation — Sentiers: five exercises on MongoDB
 
-**NoSQL databases · MongoDB · graded lab · about 3 hours of work · individual · 20 points**
+**NoSQL databases · MongoDB · graded lab · about 3 hours of work · individual · 20 points · to hand in by Wednesday 16 December 2026, 21:00 (Paris time)**
 
 Sentiers is an online shop that sells outdoor gear (tents, sleeping bags, backpacks, jackets, shoes, accessories) to customers in France and in neighbouring countries. It also has 19 stores. You are its new data analyst. The database holds the catalogue, the customers, two years of orders, the customer reviews and the stores.
 
@@ -45,7 +45,11 @@ docker compose up -d
 
 Create your folder `lastname-firstname` **inside `evaluation-mongodb`**: the container sees it as `/eval/lastname-firstname/` (see `README.md`).
 
-The deadline and the upload link are given by your teacher. One zip per student, nothing else in it (not the dataset). A zip handed in after the deadline is not marked.
+**Where and when**: upload the zip to this folder before **Wednesday 16 December 2026, 21:00 (Paris time, CET)**:
+
+https://drive.google.com/drive/folders/1ihRBzhMt752rJcJIPwmfxQbVV0U0FE0t?usp=sharing
+
+One zip per student. The name of the zip is your name (`lastname-firstname.zip`): it is how we know whose work it is. Nothing else in the zip (not the dataset). A zip uploaded after the deadline is not marked. Do not wait for Wednesday evening to check that the upload works.
 
 ## How it is marked
 

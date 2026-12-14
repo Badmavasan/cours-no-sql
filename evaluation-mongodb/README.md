@@ -1,6 +1,6 @@
 # Evaluation — Sentiers (MongoDB) · setup on Windows, macOS and Linux
 
-Graded lab on MongoDB, in English, individual. The subject is `EVALUATION.md`. The database runs in Docker, and the commands are the same on Windows, macOS and Linux. The only other tool is MongoDB Compass, the graphical interface of MongoDB (free, recommended).
+Graded lab on MongoDB, in English, individual. The subject is `EVALUATION.md` (to hand in by Wednesday 16 December 2026, 21:00, Paris time). The database runs in Docker, and the commands are the same on Windows, macOS and Linux. The only other tool is MongoDB Compass, the graphical interface of MongoDB (free, recommended).
 
 **Do the setup early.** The first start downloads the MongoDB image (about 1 GB on disk) unless you already have it from lab 1.
 
