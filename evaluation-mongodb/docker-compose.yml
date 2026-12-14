@@ -1,0 +1,70 @@
+# Evaluation — Sentiers, an online outdoor shop (MongoDB)
+# The commands are identical on Windows (PowerShell or Command Prompt), macOS (Intel and Apple Silicon) and Linux.
+# Start    :  docker compose up -d        (the "seed" service loads the data by itself, about 30 seconds the first time)
+# Check    :  docker logs eval-mongo-seed (must end with: ✅ sentiers ready …)
+# Shell    :  docker exec -it eval-mongo mongosh sentiers
+# Run file :  docker exec eval-mongo mongosh sentiers --quiet --file /eval/lastname-firstname/answers.js
+# Compass  :  mongodb://localhost:27019/
+# Web UI   :  http://localhost:8083       (mongo-express, user admin, password eval)
+# Reset    :  docker compose down -v      then   docker compose up -d
+name: eval-mongodb
+services:
+  mongo:
+    image: mongo:7.0                       # multi-architecture image: amd64 and arm64 (Apple Silicon)
+    container_name: eval-mongo
+    ports:
+      - "27019:27017"                      # 27019 on your computer, so that it runs next to the labs (27017, 27018)
+    volumes:
+      - eval-mongo-data:/data/db
+      - ./:/eval:ro                        # this folder, readable from the container (to run your answers.js)
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 }).ok"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 30s                    # the first start can be slow on Windows and macOS
+
+  # Data loading: runs at every "docker compose up -d", does nothing if the database already holds data.
+  # The script is written here, not in a mounted .sh file, so that Windows line endings cannot break it.
+  seed:
+    image: mongo:7.0
+    container_name: eval-mongo-seed
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - ./:/eval:ro
+    restart: "no"
+    command:
+      - bash
+      - -ec
+      - |
+        n=$$(mongosh --quiet --host mongo sentiers --eval 'db.stores.estimatedDocumentCount()')
+        if [ "$$n" -gt 0 ]; then echo "✅ Database already loaded. Compass: mongodb://localhost:27019/"; exit 0; fi
+        for c in products customers orders reviews stores; do
+          f=/eval/data/$$c.json
+          if [ ! -f "$$f" ]; then echo "❌ $$f not found: see README.md, 'If it does not work'"; exit 1; fi
+          echo "⏳ Loading $$c…"
+          mongoimport --quiet --host mongo --db sentiers --collection $$c --drop --file "$$f"
+        done
+        mongosh --quiet --host mongo sentiers --eval '
+          const n = (c) => db.getCollection(c).countDocuments();
+          print("✅ sentiers ready: " + n("products") + " products, " + n("customers") + " customers, " + n("orders") + " orders, "
+                + n("reviews") + " reviews, " + n("stores") + " stores. Compass: mongodb://localhost:27019/");'
+
+  # Optional web interface: http://localhost:8083  (user admin, password eval)
+  mongo-express:
+    image: mongo-express:1.0
+    container_name: eval-mongo-express
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "8083:8081"
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://mongo:27017/
+      ME_CONFIG_BASICAUTH_USERNAME: admin
+      ME_CONFIG_BASICAUTH_PASSWORD: eval
+
+volumes:
+  eval-mongo-data:

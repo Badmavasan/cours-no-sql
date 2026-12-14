@@ -35,11 +35,16 @@ cours-no-sql/
 │   ├── README.md                   Setup on Windows, macOS and Linux, Neo4j Browser, troubleshooting
 │   ├── docker-compose.yml          Neo4j 5 en Docker (ports 7475 et 7688), chargement automatique
 │   └── seed.cypher                 Jeu de données fictif (2 641 nœuds, 5 888 relations)
-└── evaluation/                   Évaluation individuelle · Boréal Fret, five problems on a freight network (Neo4j, in English)
-    ├── EVALUATION.md               The subject, what to hand in, deadline and upload link
-    ├── README.md                   Setup on Windows, macOS and Linux, troubleshooting
-    ├── docker-compose.yml          Neo4j 5 en Docker (ports 7476 et 7689), chargement automatique
-    └── seed-neo4j.cypher           Jeu de données fictif (2 250 nœuds, 17 250 relations)
+├── evaluation/                   Évaluation individuelle · Boréal Fret, five problems on a freight network (Neo4j, in English)
+│   ├── EVALUATION.md               The subject, what to hand in, deadline and upload link
+│   ├── README.md                   Setup on Windows, macOS and Linux, troubleshooting
+│   ├── docker-compose.yml          Neo4j 5 en Docker (ports 7476 et 7689), chargement automatique
+│   └── seed-neo4j.cypher           Jeu de données fictif (2 250 nœuds, 17 250 relations)
+└── evaluation-mongodb/           Évaluation individuelle · Sentiers, an online outdoor shop (MongoDB, in English)
+    ├── EVALUATION.md               The subject: 5 exercises × 3 questions, what to hand in, marking
+    ├── README.md                   Setup on Windows, macOS and Linux, MongoDB Compass, troubleshooting
+    ├── docker-compose.yml          MongoDB 7 en Docker (port 27019), chargement automatique, mongo-express (8083)
+    └── data/*.json                 Jeu de données fictif (240 produits, 1 200 clients, 4 373 commandes, 2 047 avis, 19 magasins)
 ```
 
 ## Démarrer
@@ -60,10 +65,13 @@ cd cours-2/lab && docker compose up -d   # chargement automatique : docker logs 
 # TP 2
 cd tp-2 && docker compose up -d      # chargement automatique : docker logs tp2-seed
 
-# Évaluation
+# Évaluation Neo4j
 cd evaluation && docker compose up -d   # chargement automatique : docker logs eval-seed
+
+# Évaluation MongoDB
+cd evaluation-mongodb && docker compose up -d   # chargement automatique : docker logs eval-mongo-seed
 ```
 
 Les commandes sont les mêmes sous Windows (PowerShell ou invite de commandes), macOS et Linux. Sous Windows PowerShell 5, `&&` n'existe pas : taper `cd …` puis `docker compose up -d` sur deux lignes.
 
-Les quatre piles tournent en même temps (ports 27017, 27018, 7474 / 7687 pour le lab Neo4j, 7475 / 7688 pour le TP 2). Accès graphique : MongoDB Compass (voir `tp-1/README.md`) ou mongo-express sur http://localhost:8081 et http://localhost:8082 ; Neo4j Browser sur http://localhost:7474 (lab) et http://localhost:7475 (TP 2), « No authentication ».
+Toutes les piles tournent en même temps : MongoDB sur 27017 (lab), 27018 (TP 1) et 27019 (évaluation MongoDB) ; Neo4j sur 7474 / 7687 (lab), 7475 / 7688 (TP 2) et 7476 / 7689 (évaluation Neo4j). Accès graphique : MongoDB Compass (voir `tp-1/README.md`) ou mongo-express sur http://localhost:8081, http://localhost:8082 et http://localhost:8083 ; Neo4j Browser sur http://localhost:7474, http://localhost:7475 et http://localhost:7476, « No authentication ».
