@@ -1,6 +1,6 @@
 # Evaluation — Boréal Fret: five problems on a freight network
 
-**NoSQL databases · Neo4j and Cypher · graded lab · about 4 hours of work · individual · to hand in by Sunday 6 December 2026, 23:00**
+**NoSQL databases · Neo4j and Cypher · graded lab · about 4 hours of work · individual · to hand in by Sunday 20 December 2026, 21:00 (Paris time)**
 
 Boréal Fret is a road freight carrier. It moves food products between 3 ports, 6 warehouses, 5 cross-docks and 23 delivery depots in France, for 180 shops. You are its data analyst. This morning, five people came to you with five problems. None of them tells you which query to write: you have to work out **what to compute**, compute it, and come back with an answer that a manager can act on.
 
@@ -19,11 +19,13 @@ Boréal Fret is fictional. The cities are real; distances, durations, tolls, cus
    No query in the report. A page beyond the fifth is not read.
 2. **`queries.txt`** (or `queries.cypher`): every Cypher query you ran to get the figures of the report, in order, grouped by problem (`Q1` … `Q5`), each one with a one-line comment. We will run some of them.
 
-**Where and when**: upload the zip to this folder before **Sunday 6 December 2026, 23:00**:
+**Where and when**: send the zip by email, as an attachment, before **Sunday 20 December 2026, 21:00 (Paris time)**, to:
 
-https://drive.google.com/drive/folders/1mkN393o20wAOf1SUUmJ7EE6RWChNTee5?usp=sharing
+pro.badmavasan.kiroucehnassamy@gmail.com
 
-One zip per student. The name of the zip is your name (`lastname-firstname.zip`): it is how we know whose work it is, so write your name inside `REPORT.pdf` too. Do not put the dataset or anything else in the zip. A zip uploaded after the deadline is not marked.
+Subject of the email: `NoSQL evaluation - lastname-firstname`.
+
+One zip per student. The name of the zip is your name (`lastname-firstname.zip`): it is how we know whose work it is, so write your name inside `REPORT.pdf` too. Do not put the dataset or anything else in the zip. A zip received after the deadline is not marked.
 
 ## How it is marked
 
@@ -108,5 +110,5 @@ Shipments travel in standard trucks.
 ## Practical points
 
 - Work in a folder `lastname-firstname/` **inside `evaluation/`**: Neo4j can then read your files (`/eval/lastname-firstname/…` inside the container). See `README.md`. At the end, zip `REPORT.pdf` and `queries.txt` from that folder.
-- Count about four hours for the five problems. A good strategy: 30 to 40 minutes per problem, the report written as you go, and the last 30 minutes to tidy `queries.txt`. Do not wait for Sunday evening to check that the upload works.
+- Count about four hours for the five problems. A good strategy: 30 to 40 minutes per problem, the report written as you go, and the last 30 minutes to tidy `queries.txt`. Do not wait for Sunday evening to send it.
 - Course notes, your own lab work and the official documentation are allowed. The work is individual: you work alone and hand in your own report and queries.
